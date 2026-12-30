@@ -6,7 +6,7 @@ A stock app for a small shop, made as a demo. *Laboutik* is Kreol for the corner
 
 **[Try the demo](https://laboutik.guillaumejuste.com)**
 
-![Laboutik on a computer: the noodles up close, and the list of products, each with its barcode more or less faded](docs/portfolio/shop-en.png)
+![The stock, a sale and the report, on a phone](docs/portfolio/phones-en.png)
 
 > **Demo.** The shop, its brands and its suppliers are made up. The page says so, and so does every message it prepares.
 

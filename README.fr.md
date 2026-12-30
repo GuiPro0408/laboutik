@@ -6,7 +6,7 @@ Une application de stock pour petite boutique, faite comme démonstration. *Labo
 
 **[Essayer la démonstration](https://laboutik.guillaumejuste.com/fr/)**
 
-![Laboutik sur un ordinateur : les nouilles en grand, et la liste des produits, chacun avec son code-barres plus ou moins effacé](docs/portfolio/shop-fr.png)
+![Le stock, une vente et le bilan, sur téléphone](docs/portfolio/phones-fr.png)
 
 > **Démonstration.** La boutique, ses marques et ses fournisseurs sont inventés. La page le dit, et chaque message qu'elle prépare aussi.
 
