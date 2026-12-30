@@ -1,0 +1,3 @@
+# The pages themselves say noindex: the shop is made up.
+User-agent: *
+Allow: /

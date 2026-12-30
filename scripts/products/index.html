@@ -1,0 +1,604 @@
+<!doctype html>
+<meta charset="utf-8" />
+<!-- The products of the demo, modelled in code and lit like studio photos. Opened by scripts/products/render.mjs. -->
+<style>
+  @font-face {
+    font-family: Geist;
+    src: url(/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2);
+    font-weight: 100 900;
+  }
+</style>
+<script type="importmap">
+  { "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+<script type="module">
+  import * as T from 'three';
+  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+  import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+  await Promise.all([document.fonts.load('600 100px Geist'), document.fonts.load('500 40px Geist')]);
+  /* What is printed on the packets, in both languages, and the size of the big word when it is longer. */
+  const PRINT = {
+    fr: {
+      nouille: ['nouilles', 'poulet', '75 g'],
+      riz: ['riz', 'basmati', '1 kg', 420],
+      lait: ['lait', 'demi-', 'écrémé', '1 L', 270],
+      the: ['thé', 'vanille', '25 sachets'],
+      eau: ['eau', 'de source, 1,5 L', 330],
+      sardine: ['sardines', 'à l’huile, 125 g'],
+      soda: ['letchi', 'limonade, 33 cl', 300],
+      yaourt: ['yaourt', 'vanille, 125 g'],
+      huile: ['huile', 'de tournesol, 1 L', 300],
+      biscuit: ['biscuits', 'coco, 200 g'],
+      savon: ['savon', 'bleu, 300 g', 270],
+      confiture: ['goyave', 'confiture, 340 g'],
+    },
+    en: {
+      nouille: ['noodles', 'chicken', '75 g'],
+      riz: ['rice', 'basmati', '1 kg', 360],
+      lait: ['milk', 'semi-', 'skimmed', '1 L', 250],
+      the: ['tea', 'vanilla', '25 bags'],
+      eau: ['water', 'spring, 1.5 L', 225],
+      sardine: ['sardines', 'in oil, 125 g'],
+      soda: ['lychee', 'lemonade, 33 cl', 252],
+      yaourt: ['yogurt', 'vanilla, 125 g'],
+      huile: ['oil', 'sunflower, 1 L', 330],
+      biscuit: ['biscuits', 'coconut, 200 g'],
+      savon: ['soap', 'blue, 300 g', 290],
+      confiture: ['guava', 'jam, 340 g'],
+    },
+  };
+  let W = PRINT.fr;
+  const N = 640,
+    r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setSize(N * 2, N * 2);
+  r.toneMapping = T.NeutralToneMapping;
+  r.toneMappingExposure = 1;
+  r.shadowMap.enabled = true;
+  r.shadowMap.type = T.VSMShadowMap;
+  const env = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.03).texture;
+  const mat = (c, o = {}) => new T.MeshPhysicalMaterial({ color: c, roughness: 0.55, ...o });
+  /* Une étiquette : un fond, un grand mot, une ligne fine. */
+  const tex = (w, h, bg, f) => {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const x = c.getContext('2d');
+    x.fillStyle = bg;
+    x.fillRect(0, 0, w, h);
+    f?.(x, w, h);
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace;
+    t.anisotropy = 16;
+    return t;
+  };
+  const word = (x, s, px, X, Y, c, w = 600, a = 'left') => {
+    x.font = `${w} ${px}px Geist`;
+    x.letterSpacing = `${-px * 0.045}px`;
+    x.textAlign = a;
+    x.fillStyle = c;
+    x.fillText(s, X, Y);
+  };
+  const mesh = (g, m) => {
+    const o = new T.Mesh(g, m);
+    o.castShadow = o.receiveShadow = true;
+    return o;
+  };
+  const lathe = (p, m, n = 128) =>
+    mesh(
+      new T.LatheGeometry(
+        p.map((q) => new T.Vector2(...q)),
+        n,
+      ),
+      m,
+    );
+  const smooth = (p, k = 80) => new T.SplineCurve(p.map((q) => new T.Vector2(...q))).getPoints(k).map((v) => [Math.max(0, v.x), v.y]);
+  /* Bande d'étiquette autour d'un cylindre, le mot face à la caméra. */
+  const band = (R, h, y, t, o = {}) => {
+    const g = new T.CylinderGeometry(R, o.R2 ?? R, h, 128, 1, true);
+    const m = mesh(g, mat('#fff', { map: t, roughness: 0.6, ...o }));
+    m.position.y = y;
+    m.rotation.y = o.ry ?? Math.PI;
+    return m;
+  };
+  const pillow = (w, h, d, t, o = {}) => {
+    const G = new T.Group();
+    for (const s of [1, -1]) {
+      const g = new T.PlaneGeometry(w, h, 120, 160),
+        p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const u = (p.getX(i) / w) * 2,
+          v = (p.getY(i) / h) * 2,
+          av = Math.abs(v),
+          seal = av > 0.88;
+        const e = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.6)), 0.62),
+          f = Math.pow(Math.max(0, 1 - Math.pow(av / 0.88, 5)), 0.6);
+        let z = seal ? 0.02 + 0.012 * Math.sin(v * h * 26) : (d / 2) * e * f;
+        if (!seal) z += 0.035 * d * Math.sin(u * 9 + v * 2) * Math.pow(av, 5) * e + 0.02 * d * Math.sin(u * 17) * Math.pow(av, 7);
+        p.setZ(i, s * z);
+        if (!seal) p.setX(i, p.getX(i) * (1 - 0.035 * (1 - av) * Math.abs(u)));
+      }
+      g.computeVertexNormals();
+      const m = mesh(
+        g,
+        mat('#fff', { map: s > 0 ? t : null, side: T.DoubleSide, roughness: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.35, ...o }),
+      );
+      G.add(m);
+    }
+    G.position.y = h / 2;
+    const R = new T.Group();
+    R.add(G);
+    return R;
+  };
+  const box = (w, h, d, m, rad = 0.12) => {
+    const b = mesh(new RoundedBoxGeometry(w, h, d, 6, rad), m);
+    b.position.y = h / 2;
+    return b;
+  };
+  const face = (w, h, t, z, y, o = {}) => {
+    const m = mesh(new T.PlaneGeometry(w, h), mat('#fff', { map: t, ...o }));
+    m.position.set(0, y, z);
+    m.castShadow = false;
+    return m;
+  };
+  const grp = (...a) => {
+    const g = new T.Group();
+    g.add(...a);
+    return g;
+  };
+  const metal = { metalness: 0.55, roughness: 0.34, color: '#e4e6e8' };
+  const A = {
+    nouille() {
+      return pillow(
+        9,
+        12,
+        3,
+        tex(900, 1200, '#1c5560', (x, w, h) => {
+          word(x, W.nouille[0], 196, 62, 330, '#fff');
+          word(x, W.nouille[1], 196, 62, 520, '#f2c879');
+          word(x, W.nouille[2], 62, 66, h - 190, '#fff', 500);
+        }),
+      );
+    },
+    riz() {
+      return pillow(
+        10,
+        15,
+        4.6,
+        tex(1000, 1500, '#efebe3', (x, w, h) => {
+          word(x, W.riz[0], W.riz[3], 150, 560, '#1d3b2c');
+          word(x, W.riz[1], 140, 158, 720, '#1d3b2c');
+          word(x, W.riz[2], 72, 160, h - 230, '#1d3b2c', 500);
+        }),
+        { roughness: 0.7, clearcoat: 0 },
+      );
+    },
+    lait() {
+      const w = 6.2,
+        h = 15,
+        b = box(w, h, w, mat('#f7f7f5', { roughness: 0.45 }), 0.18);
+      const s = new T.Shape(
+        [
+          [-w / 2, 0],
+          [w / 2, 0],
+          [0.22, 3.4],
+          [-0.22, 3.4],
+        ].map((p) => new T.Vector2(...p)),
+      );
+      const g = mesh(new T.ExtrudeGeometry(s, { depth: w - 0.1, bevelEnabled: false }), mat('#f7f7f5', { roughness: 0.45 }));
+      g.rotation.y = Math.PI / 2;
+      g.position.set(-(w - 0.1) / 2, h, 0);
+      const f = mesh(new RoundedBoxGeometry(w - 0.06, 1.5, 0.34, 3, 0.05), mat('#f7f7f5'));
+      f.position.y = h + 4;
+      const cap = mesh(new T.CylinderGeometry(1, 1, 0.9, 64), mat('#1f4fa8', { roughness: 0.4 }));
+      cap.position.set(0, h + 1.7, 1.9);
+      cap.rotation.x = 0.75;
+      return grp(
+        b,
+        g,
+        f,
+        cap,
+        face(
+          w - 0.36,
+          h - 0.4,
+          tex(620, 1500, '#f7f7f5', (x, w, h) => {
+            x.fillStyle = '#1f4fa8';
+            x.fillRect(0, 900, w, h - 900);
+            word(x, W.lait[0], W.lait[4], 36, 420, '#1f4fa8');
+            word(x, W.lait[1], 104, 42, 560, '#1f4fa8');
+            word(x, W.lait[2], 104, 42, 668, '#1f4fa8');
+            word(x, W.lait[3], 90, 44, h - 80, '#fff', 500);
+          }),
+          w / 2 + 0.006,
+          h / 2,
+        ),
+      );
+    },
+    the() {
+      const w = 9,
+        h = 9.5,
+        d = 5.5;
+      return grp(
+        box(w, h, d, mat('#20362c', { roughness: 0.6 }), 0.1),
+        face(
+          w - 0.2,
+          h - 0.2,
+          tex(900, 950, '#20362c', (x, w, h) => {
+            word(x, W.the[0], 400, 48, 420, '#f0e6cf');
+            word(x, W.the[1], 150, 58, 600, '#c9a86a');
+            word(x, W.the[2], 58, 60, h - 64, '#f0e6cf', 500);
+          }),
+          d / 2 + 0.006,
+          h / 2,
+        ),
+      );
+    },
+    eau() {
+      const p = smooth(
+        [
+          [0, 0],
+          [3.2, 0.1],
+          [3.7, 0.9],
+          [3.6, 3],
+          [3.72, 5],
+          [3.6, 7],
+          [3.72, 9],
+          [3.72, 15],
+          [3.55, 17],
+          [2.6, 20.5],
+          [1.5, 23],
+          [1.35, 24],
+          [1.35, 25.5],
+        ],
+        140,
+      );
+      const g = lathe(
+        p,
+        mat('#cfe6f2', { transparent: true, opacity: 0.5, roughness: 0.08, clearcoat: 1, side: T.DoubleSide, envMapIntensity: 1.5 }),
+      );
+      const w = lathe(
+        p.filter((q) => q[1] < 21).map((q) => [q[0] * 0.96, q[1] + 0.05]),
+        mat('#bfe0f0', { transparent: true, opacity: 0.55, roughness: 0.05 }),
+      );
+      const cap = mesh(new T.CylinderGeometry(1.6, 1.6, 1.7, 64), mat('#17375e', { roughness: 0.45 }));
+      cap.position.y = 26;
+      return grp(
+        w,
+        g,
+        cap,
+        band(
+          3.78,
+          5.6,
+          12,
+          tex(2400, 560, '#fff', (x, w, h) => {
+            word(x, W.eau[0], W.eau[2], w / 2, 350, '#17375e', 600, 'center');
+            word(x, W.eau[1], 74, w / 2, 470, '#17375e', 500, 'center');
+          }),
+        ),
+      );
+    },
+    sardine() {
+      const s = new T.Shape(),
+        a = 5.3,
+        b = 3.5,
+        q = 1.7;
+      s.moveTo(-a + q, -b);
+      s.lineTo(a - q, -b);
+      s.quadraticCurveTo(a, -b, a, -b + q);
+      s.lineTo(a, b - q);
+      s.quadraticCurveTo(a, b, a - q, b);
+      s.lineTo(-a + q, b);
+      s.quadraticCurveTo(-a, b, -a, b - q);
+      s.lineTo(-a, -b + q);
+      s.quadraticCurveTo(-a, -b, -a + q, -b);
+      const e = (d, k) =>
+        new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: k, bevelThickness: k, bevelSegments: 4, curveSegments: 32 });
+      const t = mesh(e(2, 0.12), mat('#d9dcdf', metal));
+      const wr = grp(box(5.8, 2.5, 7.5, mat('#e7e3d8', { roughness: 0.75 }), 0.06));
+      wr.position.y = -0.02;
+      const f = mesh(
+        new T.PlaneGeometry(5.7, 2.4),
+        mat('#fff', {
+          map: tex(1140, 480, '#e7e3d8', (x, w, h) => {
+            word(x, W.sardine[0], 236, w / 2, 250, '#14364f', 600, 'center');
+            word(x, W.sardine[1], 92, w / 2, 390, '#14364f', 500, 'center');
+          }),
+          roughness: 0.75,
+        }),
+      );
+      f.position.set(0, 1.23, 3.76);
+      t.rotation.x = -Math.PI / 2;
+      t.position.y = 0.15;
+      const top = mesh(new T.PlaneGeometry(5.7, 7.3), mat('#14364f', { roughness: 0.75 }));
+      top.rotation.x = -Math.PI / 2;
+      top.position.y = 2.49;
+      return grp(t, wr, f, top);
+    },
+    soda() {
+      const al = mat('#d9dcdf', metal);
+      const p = [
+          [0, 0.3],
+          [2.1, 0.25],
+          [2.35, 0],
+          [2.55, 0.1],
+          [3.15, 1],
+          [3.3, 1.6],
+        ],
+        q = [
+          [3.3, 10.9],
+          [2.9, 11.7],
+          [2.65, 12.1],
+          [2.72, 12.3],
+          [2.6, 12.35],
+          [2.5, 12.05],
+          [0, 12],
+        ];
+      return grp(
+        lathe(p, al),
+        lathe(q, al),
+        band(
+          3.3,
+          9.3,
+          6.25,
+          tex(2070, 930, '#d98a97', (x, w, h) => {
+            word(x, W.soda[0], W.soda[2], w / 2, 470, '#fff', 600, 'center');
+            word(x, W.soda[1], 84, w / 2, 640, '#fff', 500, 'center');
+          }),
+          { metalness: 0.35, roughness: 0.3 },
+        ),
+      );
+    },
+    yaourt() {
+      const cup = lathe(
+        [
+          [0, 0],
+          [2.5, 0],
+          [2.75, 0.2],
+          [3.4, 6.6],
+          [3.65, 6.7],
+          [3.65, 6.95],
+          [0, 6.95],
+        ],
+        mat('#f6f4ef', { roughness: 0.35 }),
+      );
+      const lid = mesh(new T.CylinderGeometry(3.75, 3.75, 0.1, 96), mat('#e6e8ea', { metalness: 0.9, roughness: 0.35 }));
+      lid.position.y = 7.05;
+      return grp(
+        cup,
+        lid,
+        band(
+          3.32,
+          4.6,
+          3.5,
+          tex(2100, 460, '#e3c98f', (x, w, h) => {
+            word(x, W.yaourt[0], 220, w / 2, 250, '#3f2d12', 600, 'center');
+            word(x, W.yaourt[1], 72, w / 2, 370, '#3f2d12', 500, 'center');
+          }),
+          { R2: 2.87 },
+        ),
+      );
+    },
+    huile() {
+      const p = smooth(
+        [
+          [0, 0],
+          [3.3, 0.1],
+          [3.78, 1],
+          [3.8, 3],
+          [3.8, 5],
+          [3.8, 7],
+          [3.78, 8.5],
+          [3.45, 10.5],
+          [3.7, 13],
+          [3.65, 15.5],
+          [2.9, 18.7],
+          [1.5, 21.5],
+          [1.4, 23],
+        ],
+        140,
+      );
+      const g = lathe(p, mat('#e2ad27', { transparent: true, opacity: 0.92, roughness: 0.12, clearcoat: 1, envMapIntensity: 1.3 }));
+      const cap = mesh(new T.CylinderGeometry(1.7, 1.7, 2.2, 64), mat('#1c1c1c', { roughness: 0.45 }));
+      cap.position.y = 23.6;
+      return grp(
+        g,
+        cap,
+        band(
+          3.86,
+          5.4,
+          4.9,
+          tex(2400, 540, '#fbfaf6', (x, w, h) => {
+            word(x, W.huile[0], W.huile[2], w / 2, 310, '#1c1c1c', 600, 'center');
+            word(x, W.huile[1], 76, w / 2, 430, '#1c1c1c', 500, 'center');
+          }),
+        ),
+      );
+    },
+    biscuit() {
+      const g = pillow(
+        6.2,
+        17,
+        4,
+        tex(620, 1700, '#c98b3b', (x, w, h) => {
+          x.save();
+          x.translate(w / 2, h / 2);
+          x.rotate(Math.PI / 2);
+          x.translate(-h / 2, -w / 2);
+          word(x, W.biscuit[0], 250, 220, 330, '#fff');
+          word(x, W.biscuit[1], 88, 232, 460, '#ffffffb0', 500);
+          x.restore();
+        }),
+      );
+      g.children[0].position.y = 0;
+      g.rotation.z = Math.PI / 2;
+      const o = grp(g);
+      g.position.y = 2.9;
+      return o;
+    },
+    savon() {
+      return grp(
+        box(9.5, 3.8, 5.6, mat('#2743a6', { roughness: 0.5 }), 0.5),
+        (() => {
+          const a = 1.93,
+            b = 2.83,
+            q = 0.5,
+            s = new T.Shape();
+          s.moveTo(-b + q, -a);
+          s.lineTo(b - q, -a);
+          s.absarc(b - q, -a + q, q, -Math.PI / 2, 0);
+          s.lineTo(b, a - q);
+          s.absarc(b - q, a - q, q, 0, Math.PI / 2);
+          s.lineTo(-b + q, a);
+          s.absarc(-b + q, a - q, q, Math.PI / 2, Math.PI);
+          s.lineTo(-b, -a + q);
+          s.absarc(-b + q, -a + q, q, Math.PI, Math.PI * 1.5);
+          const m = mesh(
+            new T.ExtrudeGeometry(s, { depth: 5, bevelEnabled: false, curveSegments: 24 }),
+            mat('#f2f0ea', { roughness: 0.8 }),
+          );
+          m.rotation.y = Math.PI / 2;
+          m.position.set(-2.5, 1.9, 0);
+          return m;
+        })(),
+        face(
+          4.9,
+          2.8,
+          tex(980, 560, '#f2f0ea', (x, w, h) => {
+            word(x, W.savon[0], W.savon[2], w / 2, 300, '#2743a6', 600, 'center');
+            word(x, W.savon[1], 92, w / 2, 440, '#2743a6', 500, 'center');
+          }),
+          2.84,
+          1.93,
+          { roughness: 0.8 },
+        ),
+      );
+    },
+    confiture() {
+      const jam = lathe(
+        [
+          [0, 0.3],
+          [3.5, 0.3],
+          [3.75, 1],
+          [3.75, 8],
+          [3.2, 9],
+          [0, 9],
+        ],
+        mat('#b2304a', { roughness: 0.25 }),
+      );
+      const gl = lathe(
+        smooth(
+          [
+            [0, 0],
+            [3.6, 0.05],
+            [4, 0.8],
+            [4, 8.2],
+            [3.4, 9.5],
+            [3.3, 10.4],
+          ],
+          90,
+        ),
+        mat('#ffffff', { transparent: true, opacity: 0.18, roughness: 0.03, clearcoat: 1, envMapIntensity: 2 }),
+      );
+      const lid = mesh(new T.CylinderGeometry(3.65, 3.65, 1.5, 96), mat('#f1f1ef', { roughness: 0.4 }));
+      lid.position.y = 10.8;
+      return grp(
+        jam,
+        gl,
+        lid,
+        band(
+          4.04,
+          5,
+          4.5,
+          tex(2500, 500, '#fbfaf6', (x, w, h) => {
+            word(x, W.confiture[0], 250, w / 2, 265, '#b2304a', 600, 'center');
+            word(x, W.confiture[1], 74, w / 2, 385, '#b2304a', 500, 'center');
+          }),
+        ),
+      );
+    },
+  };
+
+  window.names = Object.keys(A);
+  window.shot = (k, lang) => {
+    W = PRINT[lang];
+    const s = new T.Scene();
+    s.environment = env;
+    s.environmentIntensity = 0.72;
+    const o = A[k]();
+    const LB = new T.Box3().setFromObject(o);
+    const h = new T.Group();
+    h.add(o);
+    h.rotation.y = k === 'eau' || k === 'huile' || k === 'soda' || k === 'yaourt' || k === 'confiture' ? 0 : -0.42;
+    s.add(h);
+    h.updateMatrixWorld(true);
+    const B = new T.Box3().setFromObject(h),
+      z = B.getSize(new T.Vector3()),
+      c = B.getCenter(new T.Vector3());
+    const R = Math.max(z.y, z.x * 0.98, 8.5);
+    const L = new T.DirectionalLight('#fff', 2.3);
+    L.position.set(-R * 1.1, R * 2, R * 1.5);
+    L.castShadow = true;
+    L.shadow.mapSize.set(2048, 2048);
+    Object.assign(L.shadow.camera, { left: -R * 1.5, right: R * 1.5, top: R * 1.5, bottom: -R * 1.5, near: 0.1, far: R * 6 });
+    L.shadow.radius = 9;
+    L.shadow.blurSamples = 25;
+    L.shadow.bias = -0.0006;
+    L.target.position.copy(c);
+    s.add(L, L.target);
+    const f = 16,
+      cam = new T.PerspectiveCamera(f, 1, 0.1, 1000),
+      D = (R * 1.26) / 2 / Math.tan((f * Math.PI) / 360);
+    cam.position.set(c.x, c.y + D * 0.2, D * 0.98);
+    cam.lookAt(c.x, c.y - R * 0.015, 0);
+    r.render(s, cam);
+    return Object.fromEntries(
+      [640, 256].map((size) => {
+        const q = document.createElement('canvas');
+        q.width = q.height = N;
+        const x = q.getContext('2d');
+        x.imageSmoothingQuality = 'high';
+        const P = [
+          [B.min.x, B.max.z],
+          [B.max.x, B.max.z],
+          [B.max.x, B.min.z],
+          [B.min.x, B.min.z],
+        ]
+          .map(([a, b]) => new T.Vector3(a, B.min.y, b).project(cam))
+          .map((v) => [((v.x + 1) * N) / 2, ((1 - v.y) * N) / 2]);
+        const X0 = Math.min(...P.map((p) => p[0])),
+          X1 = Math.max(...P.map((p) => p[0])),
+          Y0 = Math.min(...P.map((p) => p[1])),
+          Y1 = Math.max(...P.map((p) => p[1]));
+        const ronde = h.rotation.y === 0,
+          Q = [
+            [LB.min.x, LB.max.z],
+            [LB.max.x, LB.max.z],
+            [LB.max.x, LB.min.z],
+            [LB.min.x, LB.min.z],
+          ]
+            .map(([a, b]) => new T.Vector3(a, LB.min.y, b).applyMatrix4(h.matrixWorld).project(cam))
+            .map((v) => [((v.x + 1) * N) / 2, ((1 - v.y) * N) / 2]);
+        const el = (k, b, a, dx, dy) => {
+          x.save();
+          x.filter = `blur(${b}px)`;
+          x.fillStyle = `rgba(0,0,0,${a})`;
+          x.beginPath();
+          if (ronde) x.ellipse((X0 + X1) / 2 + dx, (Y0 + Y1) / 2 + dy, ((X1 - X0) / 2) * k, Math.max(9, ((Y1 - Y0) / 2) * k), 0, 0, 7);
+          else Q.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a + dx, b + dy));
+          x.fill();
+          x.restore();
+        };
+        el(0.98, 18, 0.26, 14, 9);
+        el(0.94, 5, 0.4, 2, 4);
+        x.drawImage(r.domElement, 0, 0, N, N);
+        if (size === N) return [size, q.toDataURL('image/webp', 0.86)];
+        const m = document.createElement('canvas');
+        m.width = m.height = size;
+        const y = m.getContext('2d');
+        y.imageSmoothingQuality = 'high';
+        y.drawImage(q, 0, 0, size, size);
+        return [size, m.toDataURL('image/webp', 0.86)];
+      }),
+    );
+  };
+  window.ready = 1;
+</script>

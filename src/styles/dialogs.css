@@ -1,0 +1,217 @@
+dialog {
+  /* By night, a window is a little lighter than the page under it. */
+  --bg: light-dark(#fff, #161616);
+  --panel: light-dark(#f3f3f2, #232323);
+  --line: light-dark(#e2e2e0, #353535);
+  width: min(32.5rem, 100%);
+  max-width: none;
+  /* Its content scrolls inside: the button to leave stays in sight. */
+  max-height: min(94dvh, 60rem);
+  margin: auto auto 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-top: 1px solid light-dark(transparent, #ffffff26);
+  border-radius: 1.375rem 1.375rem 0 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+dialog:focus-visible,
+dialog h2:focus-visible {
+  outline: none;
+}
+dialog::backdrop {
+  background: #0009;
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: arrive 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+.dialog-inside {
+  position: relative;
+  scrollbar-color: var(--edge) transparent;
+  scrollbar-width: thin;
+  display: grid;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  align-content: start;
+  gap: 1.25rem;
+  padding: 0.75rem 1.25rem max(1.625rem, env(safe-area-inset-bottom, 0px));
+}
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--bg);
+}
+/* Its own strip: what scrolls never passes under the button to leave. */
+.dialog-bar {
+  display: flex;
+  flex: none;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.5rem 0.25rem 1.25rem;
+}
+.dialog-bar h2 {
+  flex: 1;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.sheet .dialog-bar {
+  background: var(--panel);
+}
+.sheet .close {
+  background: none;
+}
+.scanner .close {
+  position: absolute;
+  z-index: 2;
+  top: 0.75rem;
+  right: 0.75rem;
+}
+@media (min-width: 40rem) {
+  dialog {
+    margin: auto;
+    border-radius: 1.375rem;
+  }
+}
+
+.sheet .dialog-inside {
+  padding-top: 0;
+}
+.sheet .details-photo {
+  height: min(30dvh, 15.25rem);
+  margin: 0 -1.25rem;
+  background: var(--panel);
+}
+
+.sheet .toast {
+  /* Over the photo: the numbers stay in sight. */
+  position: absolute;
+  top: calc(min(30dvh, 15.25rem) - 4.25rem);
+  bottom: auto;
+  left: 50%;
+}
+
+.ordering section {
+  display: grid;
+  gap: 0.875rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.ordering h3 span {
+  color: var(--soft);
+  font-weight: 400;
+}
+.ordering h3 .urgent {
+  color: var(--red);
+}
+.ordering :is(h3, .sent, .delivery p):focus-visible,
+.ask:focus-visible {
+  outline: none;
+}
+.ordering section > .quiet {
+  justify-self: center;
+}
+.delivered {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--round);
+  background: var(--panel);
+}
+.delivered .button.second {
+  background: var(--bg);
+}
+.ordering ul {
+  display: grid;
+  gap: 0.5rem;
+}
+.ordering li {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem 3.25rem 2.75rem;
+  align-items: center;
+  gap: 0.25rem;
+}
+.ordering li .picture {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.ordering li > span:not(.picture) {
+  padding-left: 0.5rem;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+.ordering li > span small {
+  display: block;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+.ordering li > button {
+  height: 2.75rem;
+  border-radius: 0.6875rem;
+  background: var(--panel);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.ordering li > input {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0.6875rem;
+  background: none;
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-align: center;
+}
+.letter {
+  padding: 0.875rem 1rem;
+  border-radius: var(--round);
+  background: var(--panel);
+  color: var(--soft);
+  font-size: 0.9375rem;
+  overflow-wrap: break-word;
+  white-space: pre-line;
+}
+.sent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+}
+.add-line {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+/* A question in the place of the button that was pressed. */
+.ask {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  color: var(--ink);
+}
+.ask p {
+  grid-column: 1 / -1;
+}
+.ask .urgent {
+  color: var(--red);
+}

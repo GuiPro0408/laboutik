@@ -1,0 +1,439 @@
+.shop {
+  padding-bottom: 6.5rem;
+}
+.lead {
+  padding: 0.875rem var(--side) 1.75rem;
+  background: var(--panel);
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.625rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.logo {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+.brand span {
+  color: var(--soft);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.lead nav {
+  display: flex;
+  flex: none;
+  gap: 1.125rem;
+}
+.lead nav a {
+  display: grid;
+  align-items: center;
+  min-height: 2.75rem;
+}
+h1 {
+  margin-top: 1.25rem;
+  font-size: clamp(2.125rem, 3.5vw, 3.375rem);
+  text-wrap: balance;
+}
+.hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+.hints a {
+  display: inline-grid;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.beside {
+  display: none;
+}
+
+.find {
+  position: relative;
+  display: block;
+  margin: 1.25rem var(--side) 0;
+}
+.find .icon {
+  position: absolute;
+  top: 50%;
+  left: 0.9375rem;
+  color: var(--soft);
+  transform: translateY(-50%);
+}
+.find input {
+  width: 100%;
+  min-height: 3.125rem;
+  padding: 0 1rem 0 2.9375rem;
+  border: 1px solid transparent;
+  border-radius: var(--round);
+  background: var(--panel);
+  appearance: none;
+}
+.find input::-webkit-search-cancel-button {
+  display: none;
+}
+.find-clear {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--soft);
+  transform: translateY(-50%);
+}
+.find .find-clear .icon {
+  position: static;
+  width: 1.125rem;
+  height: 1.125rem;
+  transform: none;
+}
+.find input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.tools {
+  position: fixed;
+  z-index: 2;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 0.625rem;
+  padding: 0.75rem var(--side) max(0.875rem, env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+/* Its three parts take their own places on the page. */
+main {
+  display: contents;
+}
+.list {
+  padding: 0 var(--side);
+}
+main h2 {
+  padding: 1.75rem 0 0.5rem;
+  font-size: 1.125rem;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+main ul {
+  border-top: 1px solid var(--line);
+}
+.row {
+  display: grid;
+  grid-template: 'photo name count' auto 'photo gauge gauge' auto / 4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.375rem 0.875rem;
+  width: 100%;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.row:active {
+  background: var(--panel);
+}
+.row:focus-visible {
+  border-radius: 0.625rem;
+  outline-offset: 0;
+}
+.row .picture {
+  grid-area: photo;
+  width: 4rem;
+  height: 4rem;
+}
+.row-name {
+  grid-area: name;
+  font-weight: 500;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+.row-name small {
+  display: block;
+  color: var(--soft);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.row-name small.urgent {
+  color: var(--red);
+}
+.row .gauge {
+  grid-area: gauge;
+}
+.row-count {
+  position: relative;
+  grid-area: count;
+  align-self: start;
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.badge {
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.375rem;
+  border-radius: 0.75rem;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.browser-full {
+  padding: 1rem 0 0;
+}
+.nothing {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  padding: 2rem 0;
+}
+/* Who has made this, and how to have one. */
+.offer {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  margin-top: 2.5rem;
+  padding: 1.5rem 1.375rem;
+  border-radius: 1.375rem;
+  background: light-dark(#111, #1f1f1f);
+  color: #f4f4f3;
+}
+.offer h2 {
+  padding: 0;
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.offer p {
+  max-width: 48ch;
+  color: #c9c9c6;
+}
+.offer .button {
+  margin-top: 0.5rem;
+}
+footer {
+  display: grid;
+  gap: 0.375rem;
+  max-width: 62ch;
+  padding: 2rem 0;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+footer p:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+footer a {
+  display: inline-grid;
+  align-items: center;
+  min-height: 2rem;
+}
+
+@media (min-width: 40rem) {
+  .row {
+    grid-template: 'photo name gauge count' auto / 4.5rem minmax(0, 1fr) minmax(0, 1.5fr) minmax(4rem, auto);
+    gap: 1.25rem;
+    padding: 0.5rem 0;
+  }
+  .row .picture {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+  .row .gauge {
+    height: 2.75rem;
+  }
+  .row-count {
+    align-self: center;
+    font-size: 1.875rem;
+    text-align: right;
+  }
+  .tools {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* From here, the product stands beside the list. */
+@media (min-width: 62.5rem) {
+  .shop {
+    --side: max(2.75rem, var(--notch));
+    display: grid;
+    grid-template: 'lead find tools' auto 'lead list list' 1fr / minmax(24rem, 41%) minmax(0, 1fr) auto;
+    align-items: start;
+    padding: 0;
+  }
+  .lead {
+    position: sticky;
+    top: 0;
+    grid-area: lead;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    height: 100dvh;
+    /* On a low window, it scrolls by itself: the buttons can always be reached. */
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    padding: 1.25rem var(--side) 2.25rem;
+  }
+  .top {
+    align-self: stretch;
+  }
+  .beside {
+    display: grid;
+    flex: 1 0 auto;
+    align-self: stretch;
+    padding-top: 0.75rem;
+  }
+  .find,
+  .tools {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    margin: 0;
+    border: 0;
+    background: var(--bg);
+  }
+  .find {
+    grid-area: find;
+    padding: 1.25rem 1rem 0.625rem var(--side);
+  }
+  .find .icon {
+    top: calc(1.25rem + 1.6875rem);
+    left: calc(var(--side) + 0.9375rem);
+  }
+  .find input {
+    min-height: 3.375rem;
+  }
+  .find-clear {
+    top: calc(1.25rem + 1.6875rem);
+    right: 1.25rem;
+  }
+  .tools {
+    inset: 0 auto auto;
+    grid-area: tools;
+    grid-template-columns: auto auto;
+    padding: 1.25rem var(--side) 0.625rem 0;
+  }
+  .list {
+    grid-area: list;
+  }
+  main section:first-child h2 {
+    padding-top: 0.75rem;
+  }
+  .row[aria-pressed='true'] {
+    position: relative;
+    background: var(--panel);
+  }
+  /* The product and its line are one thing: the grey runs from one to the other. */
+  .row[aria-pressed='true']::before,
+  .row[aria-pressed='true']::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: var(--panel);
+    content: '';
+  }
+  .row[aria-pressed='true']::before {
+    right: 100%;
+    width: var(--side);
+  }
+  .row[aria-pressed='true']::after {
+    left: 100%;
+    width: 1.25rem;
+  }
+  .toast {
+    bottom: 1.75rem;
+    left: 70.5%;
+    max-width: 55vw;
+  }
+}
+/* A laptop whose browser leaves little height: everything draws in a little. */
+@media (min-width: 62.5rem) and (max-height: 45rem) {
+  .lead {
+    padding: 0.625rem var(--side) 1.25rem;
+  }
+  h1 {
+    margin-top: 0.625rem;
+    font-size: 2.125rem;
+  }
+  .beside .details {
+    grid-template-rows: minmax(6rem, 1fr);
+    gap: 0.75rem;
+  }
+  .beside .details > .gauge {
+    height: 2.5rem;
+  }
+  .beside .details-name h2 {
+    font-size: 1.5rem;
+  }
+  .beside .stepper input {
+    font-size: 3rem;
+  }
+  .beside .form {
+    gap: 0.875rem;
+  }
+}
+@media (min-width: 62.5rem) and (max-width: 78rem) {
+  .shop {
+    --side: max(1.75rem, var(--notch));
+  }
+  .row {
+    grid-template-columns: 3.75rem minmax(0, 1fr) minmax(0, 1.1fr) minmax(3.25rem, auto);
+    gap: 0.875rem;
+  }
+  .row .picture {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+}
+@media (hover: hover) {
+  .row:hover .row-name span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .button.second:hover,
+  .stepper button:hover {
+    background: var(--line);
+  }
+  .button:not(.second, .light):hover {
+    background: var(--press);
+  }
+  .button.second:active,
+  .stepper button:active {
+    background: var(--track);
+    filter: brightness(0.94);
+  }
+}
+/* Lower still: the photo gives way, so that what one presses stays on the screen. */
+@media (min-width: 62.5rem) and (max-height: 40rem) {
+  .beside .details {
+    gap: 0.5rem;
+  }
+  .beside .details:not(:has(form)) {
+    grid-template-rows: 3.5rem;
+    align-content: start;
+  }
+  .beside .details-photo {
+    height: 3.5rem;
+    min-height: 0;
+  }
+  .beside .details > .gauge {
+    height: 1.75rem;
+  }
+}

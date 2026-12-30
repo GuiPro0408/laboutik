@@ -1,0 +1,63 @@
+/*
+ * A phone whose letters are twice as large has room for half as many: what stood side by side goes
+ * one under the other. The width is counted in letters, so this also serves very narrow windows.
+ */
+@media (max-width: 17rem) {
+  .top,
+  .details-name,
+  .sent {
+    flex-wrap: wrap;
+  }
+  .tools {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+    padding-block: 0.25rem;
+  }
+  .button {
+    min-height: 2.75rem;
+    padding: 0.25rem 0.375rem;
+    overflow-wrap: break-word;
+    font-size: 0.9375rem;
+  }
+  .tools .icon {
+    display: none;
+  }
+  h1,
+  .dialog-bar h2,
+  .details-name h2 {
+    font-size: 1.5rem;
+    overflow-wrap: anywhere;
+  }
+  .samples,
+  .choice[data-count='6'] > div {
+    grid-template-columns: 1fr 1fr;
+  }
+  .levels,
+  .topics section,
+  .form-end,
+  .by-hand,
+  .choice[data-count='2'] > div {
+    grid-template-columns: 1fr;
+  }
+  .ordering li {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .ordering li .picture {
+    display: none;
+  }
+  .ordering li > span:not(.picture) {
+    grid-column: 1 / -1;
+    padding: 0;
+  }
+  .result {
+    grid-template-columns: 1fr;
+  }
+  .row {
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+  }
+  .row .picture {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}

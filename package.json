@@ -1,0 +1,42 @@
+{
+  "name": "laboutik",
+  "version": "1.0.0",
+  "description": "Stock for a small shop: the barcode of each product fades as it sells.",
+  "author": "Guillaume Juste",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && vite build --ssr src/prerender.tsx --outDir node_modules/.cache/prerender --emptyOutDir && node scripts/prerender.mjs",
+    "preview": "vite preview",
+    "types": "tsc --noEmit",
+    "test": "vitest run",
+    "test:browsers": "playwright test",
+    "format": "prettier --write .",
+    "check": "prettier --check . && tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "6.0.1",
+    "barcode-detector": "3.2.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zxing-wasm": "3.1.9"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "prettier": "3.10.3",
+    "three": "0.188.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

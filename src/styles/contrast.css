@@ -1,0 +1,37 @@
+/* Windows high contrast replaces every colour by a few of its own: borders then say what the greys said. */
+@media (forced-colors: active) {
+  .button,
+  .toast,
+  .letter,
+  .levels,
+  .choice > div,
+  .find input,
+  .samples button,
+  .ordering li > button,
+  .tiles button,
+  .notes button,
+  .offer,
+  .barcode {
+    border: 1px solid;
+  }
+  .gauge .gone {
+    fill: GrayText;
+    opacity: 0.4;
+  }
+  .gauge .left,
+  .gauge[data-low] .left {
+    fill: CanvasText;
+  }
+  .choice :checked + span {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .row[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+  .view,
+  .caught,
+  .barcode {
+    forced-color-adjust: none;
+  }
+}
