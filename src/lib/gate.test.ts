@@ -56,8 +56,12 @@ describe('one packet, one sale', () => {
     const { see } = createGate();
     see(['A'], 0);
     see(['A'], 120);
-    for (let t = 240; t < 1_600; t += 120) see([], t);
-    expect([see(['A'], 1_640), see(['A'], 1_760)]).toEqual([null, null]);
+    for (let t = 240; t < 1_100; t += 120) see([], t);
+    expect([see(['A'], 1_140), see(['A'], 1_260)]).toEqual([null, null]);
+    // The second of two bottles, shown a moment later.
+    for (let t = 1_380; t < 2_500; t += 120) see([], t);
+    see(['A'], 2_520);
+    expect(see(['A'], 2_640)).toBe('A');
   });
   it('while it waits, remembers what was counted, and discovers nothing', () => {
     const { see, wait } = createGate();

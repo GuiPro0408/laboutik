@@ -1,8 +1,9 @@
 /**
- * How long a packet must be out of sight before the same one counts again, in milliseconds. A finger
- * over the bars does not make a second packet.
+ * How long a packet must be out of sight before the same one counts again, in milliseconds: as the
+ * readers of the tills do. Shorter, a finger over the bars makes a second packet. Longer, the second
+ * of two bottles is not counted.
  */
-const AWAY = 1500;
+const AWAY = 1000;
 /** The till was closed for longer than that: whatever is in front of it now is new. */
 const FORGOTTEN = 5000;
 
